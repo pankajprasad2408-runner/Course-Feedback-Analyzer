@@ -58,6 +58,97 @@ float getRating(string aspect)
     }
 }
 
+// ==========================================
+// 3. FEEDBACK ANALYZER CLASS
+// ==========================================
+
+class FeedbackAnalyzer
+{
+public:
+
+// Function Template: Calculate Average
+template <typename T>
+static double calculateAverage(T arr[], int size)
+{
+    if (size <= 0)
+        return 0;
+
+    double sum = 0;
+
+    for (int i = 0; i < size; i++)
+    {
+        sum += arr[i];
+    }
+
+    return sum / size;
+}
+
+
+// Function Template: Find Maximum
+template <typename T>
+static T findMaximum(T arr[], int size)
+{
+    T maximum = arr[0];
+
+    for (int i = 1; i < size; i++)
+    {
+        if (arr[i] > maximum)
+        {
+            maximum = arr[i];
+        }
+    }
+
+    return maximum;
+}
+
+
+// Function Template: Find Minimum
+template <typename T>
+static T findMinimum(T arr[], int size)
+{
+    T minimum = arr[0];
+
+    for (int i = 1; i < size; i++)
+    {
+        if (arr[i] < minimum)
+        {
+            minimum = arr[i];
+        }
+    }
+
+    return minimum;
+}
+
+
+// Display all courses
+static void displayAllCourses(Course courses[], int n)
+{
+    if (n == 0)
+    {
+        cout << "\nNo course feedback available!\n";
+        return;
+    }
+
+    cout << "\n================ COURSE FEEDBACK REPORT ================\n";
+
+    cout << left << setw(18) << "Course"
+         << right << setw(10) << "Teaching"
+         << setw(12) << "Material"
+         << setw(12) << "Support"
+         << setw(12) << "Overall" << endl;
+
+    cout << string(64, '-') << endl;
+
+    for (int i = 0; i < n; i++)
+    {
+        courses[i].displayCourse();
+    }
+
+    cout << string(64, '-') << endl;
+}
+
+
+
 int main()
 {
 const int MAX_COURSES = 100;
