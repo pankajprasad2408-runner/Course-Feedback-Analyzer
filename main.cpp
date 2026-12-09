@@ -146,7 +146,100 @@ static void displayAllCourses(Course courses[], int n)
 
     cout << string(64, '-') << endl;
 }
+// Analyze average, maximum and minimum ratings
+static void analyzeFeedback(Course courses[], int n)
+{
+    if (n == 0)
+    {
+        cout << "\nNo feedback available for analysis!\n";
+        return;
+    }
 
+    float teaching[100];
+    float material[100];
+    float support[100];
+    float overall[100];
+
+    for (int i = 0; i < n; i++)
+    {
+        Feedback f = courses[i].getFeedback();
+
+        teaching[i] = f.teaching;
+        material[i] = f.material;
+        support[i] = f.support;
+        overall[i] = courses[i].getOverallRating();
+    }
+
+    cout << "\n=============== FEEDBACK ANALYSIS ===============\n";
+
+    cout << fixed << setprecision(2);
+
+    cout << "\nAspect          Average       Maximum       Minimum\n";
+    cout << string(55, '-') << endl;
+
+    cout << left << setw(16) << "Teaching"
+         << right << setw(10) << calculateAverage(teaching, n)
+         << setw(14) << findMaximum(teaching, n)
+         << setw(14) << findMinimum(teaching, n) << endl;
+
+    cout << left << setw(16) << "Material"
+         << right << setw(10) << calculateAverage(material, n)
+         << setw(14) << findMaximum(material, n)
+         << setw(14) << findMinimum(material, n) << endl;
+
+    cout << left << setw(16) << "Support"
+         << right << setw(10) << calculateAverage(support, n)
+         << setw(14) << findMaximum(support, n)
+         << setw(14) << findMinimum(support, n) << endl;
+
+    cout << left << setw(16) << "Overall"
+         << right << setw(10) << calculateAverage(overall, n)
+         << setw(14) << findMaximum(overall, n)
+         << setw(14) << findMinimum(overall, n) << endl;
+
+    cout << string(55, '-') << endl;
+}
+
+
+// Rank courses according to overall rating
+static void rankCourses(Course courses[], int n)
+{
+    if (n == 0)
+    {
+        cout << "\nNo courses available for ranking!\n";
+        return;
+    }
+
+    Course temp[100];
+
+    for (int i = 0; i < n; i++)
+    {
+        temp[i] = courses[i];
+    }
+
+    // Sort in descending order
+    sort(temp, temp + n,
+         [](const Course& a, const Course& b)
+         {
+             return a.getOverallRating() > b.getOverallRating();
+         });
+
+    cout << "\n=============== COURSE RANKING ===============\n";
+
+    cout << left << setw(10) << "Rank"
+         << setw(22) << "Course"
+         << setw(15) << "Rating" << endl;
+
+    cout << string(47, '-') << endl;
+
+    for (int i = 0; i < n; i++)
+    {
+        cout << left << setw(10) << i + 1
+             << setw(22) << temp[i].getCourseName()
+             << fixed << setprecision(2)
+             << temp[i].getOverallRating() << endl;
+    }
+}
 
 
 int main()
