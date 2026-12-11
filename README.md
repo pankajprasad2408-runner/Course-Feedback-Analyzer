@@ -222,7 +222,7 @@ The project can be extended with the following features:
 
 ## 👨‍💻 Author
 
-**Pankaj Kumar**
+**Pankaj prasad**
 
 B.Tech – Artificial Intelligence and Data Science
 
