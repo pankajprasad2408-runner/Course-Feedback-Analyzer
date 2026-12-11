@@ -1,9 +1,8 @@
+#include <iostream>
 #include <iomanip>
 #include <string>
 #include <algorithm>
-#include <limits>
-#include<iostream>
-
+#include <sstream>
 
 using namespace std;
 
@@ -18,45 +17,99 @@ float material;
 float support;
 };
 
-class Course{
+// ==========================================
+// 2. COURSE CLASS
+// ==========================================
+
+class Course
+{
 private:
-    string courseName;
-    Feedback feedback;
+string courseName;
+Feedback feedback;
 
-    public:
+public:
 
-    // Input course details and feedback
-    void inputCourse()
-    {
-        cout << "\nEnter Course Name: ";
-        getline(cin >> ws, courseName);
+// Input course details and feedback
+bool inputCourse()
+{
+    cout << "\nEnter Course Name: ";
+    getline(cin >> ws, courseName);
 
-        feedback.teaching = getRating("Teaching");
-        feedback.material = getRating("Study Material");
-        feedback.support = getRating("Faculty Support");
-    }
-};
+    feedback.teaching = getRating("Teaching");
+    if (feedback.teaching == 0)
+        return false;
+
+    feedback.material = getRating("Study Material");
+    if (feedback.material == 0)
+        return false;
+
+    feedback.support = getRating("Faculty Support");
+    if (feedback.support == 0)
+        return false;
+
+    return true;
+}
 
 // Validate rating between 1 and 5
 float getRating(string aspect)
 {
     float rating;
+    string input;
+    string extra;
 
     while (true)
     {
-        cout<< "Enter " << aspect << " Rating (1-5): ";
+        cout << "Enter " << aspect << " Rating (1-5): ";
 
-        if (cin>> rating && rating >= 1 && rating <= 5)
+        if (!getline(cin, input))
+        {
+            return 0;
+        }
+
+        istringstream inputStream(input);
+
+        if (inputStream >> rating && !(inputStream >> extra) &&
+            rating >= 1 && rating <= 5)
         {
             return rating;
         }
 
         cout << "Invalid input! Enter a rating between 1 and 5.\n";
-
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
 }
+
+// Calculate overall rating
+float getOverallRating() const
+{
+    return (feedback.teaching +
+            feedback.material +
+            feedback.support) / 3.0f;
+}
+
+// Return course name
+string getCourseName() const
+{
+    return courseName;
+}
+
+// Return feedback
+Feedback getFeedback() const
+{
+    return feedback;
+}
+
+// Display course details
+void displayCourse() const
+{
+    cout << left << setw(18) << courseName
+         << right << setw(10) << fixed << setprecision(2)
+         << feedback.teaching
+         << setw(12) << feedback.material
+         << setw(12) << feedback.support
+         << setw(12) << getOverallRating()
+         << endl;
+}
+};
 
 // ==========================================
 // 3. FEEDBACK ANALYZER CLASS
@@ -88,6 +141,9 @@ static double calculateAverage(T arr[], int size)
 template <typename T>
 static T findMaximum(T arr[], int size)
 {
+    if (size <= 0)
+        return T();
+
     T maximum = arr[0];
 
     for (int i = 1; i < size; i++)
@@ -106,6 +162,9 @@ static T findMaximum(T arr[], int size)
 template <typename T>
 static T findMinimum(T arr[], int size)
 {
+    if (size <= 0)
+        return T();
+
     T minimum = arr[0];
 
     for (int i = 1; i < size; i++)
@@ -146,6 +205,8 @@ static void displayAllCourses(Course courses[], int n)
 
     cout << string(64, '-') << endl;
 }
+
+
 // Analyze average, maximum and minimum ratings
 static void analyzeFeedback(Course courses[], int n)
 {
@@ -242,6 +303,94 @@ static void rankCourses(Course courses[], int n)
 }
 
 
+// Highlight aspects below target rating
+static void highlightLowRatings(Course courses[], int n)
+{
+    if (n == 0)
+    {
+        cout << "\nNo feedback available!\n";
+        return;
+    }
+
+    float target;
+    string input;
+    string extra;
+
+    cout << "\nEnter Target Rating (1-5): ";
+
+    while (true)
+    {
+        if (!getline(cin, input))
+            return;
+
+        istringstream inputStream(input);
+
+        if (inputStream >> target && !(inputStream >> extra) &&
+            target >= 1 && target <= 5)
+        {
+            break;
+        }
+
+        cout << "Invalid target! Enter between 1 and 5: ";
+    }
+
+    cout << "\n========== LOW RATING ANALYSIS ==========\n";
+
+    bool lowFound = false;
+
+    for (int i = 0; i < n; i++)
+    {
+        Feedback f = courses[i].getFeedback();
+
+        cout << "\nCourse: " << courses[i].getCourseName() << endl;
+
+        bool courseHasLowRating = false;
+
+        if (f.teaching < target)
+        {
+            cout << "Teaching: " << f.teaching
+                 << " [BELOW TARGET]\n";
+
+            courseHasLowRating = true;
+        }
+
+        if (f.material < target)
+        {
+            cout << "Material: " << f.material
+                 << " [BELOW TARGET]\n";
+
+            courseHasLowRating = true;
+        }
+
+        if (f.support < target)
+        {
+            cout << "Support: " << f.support
+                 << " [BELOW TARGET]\n";
+
+            courseHasLowRating = true;
+        }
+
+        if (!courseHasLowRating)
+        {
+            cout << "All aspects meet the target rating.\n";
+        }
+        else
+        {
+            lowFound = true;
+        }
+    }
+
+    if (!lowFound)
+    {
+        cout << "\nExcellent! No aspect is below the target.\n";
+    }
+}
+};
+
+// ==========================================
+// 4. MAIN FUNCTION
+// ==========================================
+
 int main()
 {
 const int MAX_COURSES = 100;
@@ -249,7 +398,9 @@ const int MAX_COURSES = 100;
 Course courses[MAX_COURSES];
 
 int courseCount = 0;
-int choice;
+int choice = 0;
+string input;
+string extra;
 
 cout << "\n";
 cout << "==============================================\n";
@@ -269,13 +420,14 @@ do
 
     cout << "\nEnter your choice: ";
 
-    if (!(cin >> choice))
+    if (!getline(cin, input))
+        break;
+
+    istringstream inputStream(input);
+
+    if (!(inputStream >> choice) || (inputStream >> extra))
     {
         cout << "\nInvalid input! Enter a number.\n";
-
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
         continue;
     }
 
@@ -287,7 +439,11 @@ do
             {
                 cout << "\n========== ADD COURSE FEEDBACK ==========\n";
 
-                courses[courseCount].inputCourse();
+                if (!courses[courseCount].inputCourse())
+                {
+                    cout << "\nInput ended before feedback was complete. Feedback was not added.\n";
+                    return 0;
+                }
 
                 courseCount++;
 
